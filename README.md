@@ -24,32 +24,27 @@ Dans le fichier `/bookmark/deployment/bookmark/conf.json.template` :
 Déclarer l'application dans la liste :
 <pre>
 {
-  "name": "net.atos~bookmark~0.3.0",
-      "config": {
-	    "main" : "net.atos.entng.bookmark.Bookmark",
-	    "port" : 8032,
-	    "app-name" : "Signets",
-	    "app-address" : "/bookmark",
-	    "app-icon" : "bookmark-large",
-	    "host": "${host}",
-	    "ssl" : $ssl,
-	    "auto-redeploy": false,
-	    "userbook-host": "${host}",
-	    "integration-mode" : "HTTP",
-	    "app-registry.port" : 8012,
-	    "mode" : "${mode}",
-	    "entcore.port" : 8009
-      }
+  "name": "net.atos~bookmark~${bookmarkVersion}",
+  "config": {
+    "main" : "net.atos.entng.bookmark.Bookmark",
+    "port" : 8032,
+    "app-name" : "Signets",
+    "app-address" : "/bookmark",
+    "app-icon" : "bookmark-large",
+    "app-type" : "WIDGET",
+    "host": "${host}",
+    "ssl" : $ssl,
+    "auto-redeploy": false,
+    "userbook-host": "${host}",
+    "integration-mode" : "HTTP",
+    "app-registry.port" : 8012,
+    "mode" : "${mode}",
+    "entcore.port" : 8009
+  }
 }
 </pre>
 
-Associer une route d'entée à la configuration du module proxy intégré (`"name": "net.atos~bookmark~0.3.0"`) :
-<pre>
-	{
-		"location": "/bookmark",
-		"proxy_pass": "http://localhost:8032"
-	}
-</pre>
+Il n'y a plus de route à déclarer : dans le springboard, Traefik envoie `/bookmark` au module, que vertx-service-launcher enregistre automatiquement (préfixe tiré de `path-prefix`, ou à défaut du nom de la classe `main` en minuscules).
 
 # Présentation du module
 
@@ -76,10 +71,4 @@ Un jsonschema permet de vérifier les données reçues par le serveur, ils se tr
 
 ## Modèle front-end
 
-Le modèle Front-end manipule un objet model :
-
-* `bookmarks` : Correspondant aux signets
-
-Il y a une collection globale :
-
-* `model.bookmarks.all` qui contient l'ensemble des objets `bookmark` synchronisé depuis le serveur.
+Le front est le widget `src/main/resources/public/widgets/bookmark-widget/` (`bookmark-widget.js` et `bookmark-widget.html`). Il récupère le widget par `model.widgets.findWidget('bookmark-widget')` et stocke dans `bookmarkWidget.bookmarks` les objets `Bookmark` chargés depuis `GET /bookmark`.
